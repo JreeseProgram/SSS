@@ -229,7 +229,7 @@ class SnipScreen(QWidget):
         self.snip_button.setFixedSize(25,25)
         self.snip_button.setIcon(QIcon(os.path.join(os.path.abspath("."), f"Icons/snip.svg")))
         self.snip_button.setIconSize(QSize(18,18))
-        self.snip_button.setToolTip("Snip Ends Of Clip")
+        self.snip_button.setToolTip("Trim: Trims The Ends Of The Clip")
         self.snip_button.setCheckable(True)
         self.snip_button.setChecked(False)
         self.snip_button.clicked.connect(self.handle_snip_toggle)
@@ -238,7 +238,7 @@ class SnipScreen(QWidget):
         self.rewind_button.setFixedSize(25,25)
         self.rewind_button.setIcon(QIcon(os.path.join(os.path.abspath("."), f"Icons/left-arrow.svg")))
         self.rewind_button.setIconSize(QSize(18,18))
-        self.rewind_button.setToolTip("Rewinds The Player By 1 Frame")
+        self.rewind_button.setToolTip("Back: Rewinds The Player By 1 Frame")
         self.rewind_button.setShortcut(",")
         self.rewind_button.clicked.connect(self.back_frame)
 
@@ -254,7 +254,7 @@ class SnipScreen(QWidget):
         self.forward_button.setFixedSize(25,25)
         self.forward_button.setIcon(QIcon(os.path.join(os.path.abspath("."), f"Icons/right-arrow.svg")))
         self.forward_button.setIconSize(QSize(18,18))
-        self.forward_button.setToolTip("Forwards The Player By 1 Frame")
+        self.forward_button.setToolTip("Forward: Forwards The Player By 1 Frame")
         self.forward_button.setShortcut(".")
         self.forward_button.clicked.connect(self.fwd_frame)
 
@@ -262,7 +262,7 @@ class SnipScreen(QWidget):
         self.repeat_button.setFixedSize(25,25)
         self.repeat_button.setIcon(QIcon(os.path.join(os.path.abspath("."), f"Icons/replay.svg")))
         self.repeat_button.setIconSize(QSize(18,18))
-        self.repeat_button.setToolTip("Allows Video To Repeat At Bounds")
+        self.repeat_button.setToolTip("Loop: Allows Video To Repeat At Bounds")
         self.repeat_button.setCheckable(True)
         self.repeat_button.setChecked(False)
 
@@ -1045,8 +1045,7 @@ class AdvancedSizeScreen(QWidget):
         result = float(result/3.14)
         
         self.predicted_size_label.setText(f"Predicted Size: {round(result,2)} MB")
-
-        
+       
 class ErrorScreen(QWidget):
     def __init__(self, parent=None):
         super().__init__(parent)

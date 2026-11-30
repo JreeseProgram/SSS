@@ -1,10 +1,40 @@
 import sys
-from PySide6.QtCore import QUrl
-from PySide6.QtWidgets import QApplication, QHBoxLayout, QMainWindow, QFileDialog, QPushButton, QStackedWidget, QVBoxLayout, QWidget
+from PySide6.QtCore import QEvent, QObject, QTimer, QUrl
+from PySide6.QtWidgets import QApplication, QHBoxLayout, QMainWindow, QFileDialog, QPushButton, QStackedWidget, QToolTip, QVBoxLayout, QWidget
 from PySide6.QtMultimedia import QMediaPlayer, QAudioOutput
 from page_layouts import SnipScreen, SimpleSizeScreen, SaveScreen, LoginScreen, SignUpScreen, SelectFile, AdvancedSizeScreen
+from PySide6.QtGui import QCursor
 
+# Fixes Tooltip times being so long
+class fastTooltips(QObject):
 
+    def __init__(self, delay_ms=150, parent=None):
+        super().__init__(parent)
+        self.delay_ms = delay_ms
+        self.target_widget = None
+
+        self.timer = QTimer(self)
+        self.timer.setSingleShot(True)
+        self.timer.timeout.connect(self.showTooltip)
+
+    def eventFilter(self, obj, event):
+        if event.type() == QEvent.Type.Enter and obj.toolTip():
+            self.target_widget = obj
+            self.timer.start(self.delay_ms)
+            return False    
+        elif event.type() == QEvent.Type.ToolTip:
+            return True
+        elif event.type() == QEvent.Type.Leave:
+            self.timer.stop()
+            self.target_widget = None
+            QToolTip.hideText()
+            return False
+        return super.eventFilter(obj, event)
+
+    def showTooltip(self):
+        if self.target_widget and self.target_widget.underMouse():
+            QToolTip.showText(QCursor.pos(), self.target_widget.toolTip(), self.target_widget)
+    
 class MainWindow(QMainWindow):
     def __init__(self):
         super().__init__()
@@ -34,8 +64,12 @@ class MainWindow(QMainWindow):
         
         main_workflow_shelf = QHBoxLayout()
         self.button_snip = QPushButton("Snip")
+        self.button_snip.setCheckable(True)
         self.button_size = QPushButton("Size")
+        self.button_size.setCheckable(True)
         self.button_save = QPushButton("Save")
+        self.button_save.setCheckable(True)
+
 
 
         main_workflow_shelf.addWidget(self.button_snip)
@@ -69,6 +103,8 @@ class MainWindow(QMainWindow):
 
     #Connections
         self.bind_navigation_routes()
+        self.activate_visual_selection_SSS()
+        self.button_snip.setChecked(True) # initial page
         self.create_menu()
 
     def bind_navigation_routes(self):
@@ -88,6 +124,20 @@ class MainWindow(QMainWindow):
         self.button_save.clicked.connect(lambda: self.snip_screen.play_button.setChecked(False))
 
     def toggle_advanced(self): self.using_advanced = not self.using_advanced
+
+    def activate_visual_selection_SSS(self):
+        self.button_snip.clicked.connect(lambda: self.button_snip.setChecked(True))
+        self.button_snip.clicked.connect(lambda: self.button_size.setChecked(False))
+        self.button_snip.clicked.connect(lambda: self.button_save.setChecked(False))
+
+        self.button_size.clicked.connect(lambda: self.button_size.setChecked(True))
+        self.button_size.clicked.connect(lambda: self.button_snip.setChecked(False))
+        self.button_size.clicked.connect(lambda: self.button_save.setChecked(False))
+
+        self.button_save.clicked.connect(lambda: self.button_save.setChecked(True))
+        self.button_save.clicked.connect(lambda: self.button_snip.setChecked(False))
+        self.button_save.clicked.connect(lambda: self.button_size.setChecked(False))
+        
 
     def determine_size_screen(self):
         if self.using_advanced:
@@ -114,10 +164,6 @@ class MainWindow(QMainWindow):
         sign_out.triggered.connect(lambda: self.main_workflow_stack.setCurrentIndex(0))
         new_project.triggered.connect(lambda: self.snip_screen.play_button.setChecked(False))
         new_project.triggered.connect(lambda: self.snip_screen.player.pause())
-                
-
-    
-
 
 if __name__ == "__main__":
     app = QApplication(sys.argv)
