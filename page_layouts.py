@@ -2,7 +2,7 @@ import os
 from typing import Literal
 
 from PySide6.QtCore import QSize, QThreadPool, QTime, QUrl, Qt
-from PySide6.QtWidgets import QButtonGroup, QCheckBox, QComboBox, QFileDialog, QGridLayout, QMessageBox, QRadioButton, QStackedLayout, QWidget, QVBoxLayout, QHBoxLayout, QLabel, QPushButton, QSlider, QLineEdit
+from PySide6.QtWidgets import QButtonGroup, QCheckBox, QComboBox, QFileDialog, QGridLayout, QLayout, QMessageBox, QRadioButton, QStackedLayout, QWidget, QVBoxLayout, QHBoxLayout, QLabel, QPushButton, QSlider, QLineEdit
 from PySide6.QtMultimedia import QAudioOutput, QMediaPlayer
 from PySide6.QtMultimediaWidgets import QVideoWidget
 from pymediainfo import MediaInfo
@@ -200,6 +200,7 @@ class SnipScreen(QWidget):
         self.player.setAudioOutput(self.audio_output)
         self.player.setVideoOutput(self.video_player)
         
+        
     # Control bar (play controls and such)
         self.control_container = QVBoxLayout()
         self.control_bar = QHBoxLayout()
@@ -223,7 +224,6 @@ class SnipScreen(QWidget):
         self.snip_end.setMaximumHeight(25)
         self.snip_times.addWidget(self.snip_end)
         self.snip_end.setEnabled(False)
-
         # Controls
         self.snip_button = QPushButton("")
         self.snip_button.setFixedSize(25,25)
@@ -369,10 +369,12 @@ class SnipScreen(QWidget):
         """)
 
         self.playback_bar.valueChanged.connect(self.handle_timeline_value_changes)
+        #self.player.durationChanged.connect(self.handle_timeline_value_changes()) #TODO later
 
         self.snip_start.editingFinished.connect(lambda: self.handle_timestamp_manipulation(self.snip_start, "start"))
         self.timestamp_time.editingFinished.connect(lambda: self.handle_timestamp_manipulation(self.timestamp_time, "playhead"))
         self.snip_end.editingFinished.connect(lambda: self.handle_timestamp_manipulation(self.snip_end, "end"))
+
 
         self.timeline_grid.addWidget(self.playback_bar,0,0)
         self.playback_bar.raise_()

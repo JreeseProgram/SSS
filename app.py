@@ -1,6 +1,6 @@
 import sys
-from PySide6.QtCore import QEvent, QObject, QTimer, QUrl
-from PySide6.QtWidgets import QApplication, QHBoxLayout, QMainWindow, QFileDialog, QPushButton, QStackedWidget, QToolTip, QVBoxLayout, QWidget
+from PySide6.QtCore import QEvent, QObject, QTimer, QUrl, Qt
+from PySide6.QtWidgets import QApplication, QHBoxLayout, QLabel, QMainWindow, QFileDialog, QMessageBox, QPushButton, QStackedWidget, QToolTip, QVBoxLayout, QWidget
 from PySide6.QtMultimedia import QMediaPlayer, QAudioOutput
 from page_layouts import SnipScreen, SimpleSizeScreen, SaveScreen, LoginScreen, SignUpScreen, SelectFile, AdvancedSizeScreen
 from PySide6.QtGui import QCursor
@@ -159,11 +159,62 @@ class MainWindow(QMainWindow):
         
         
         new_project = settings_menu.addAction("&New Project")
-        new_project.triggered.connect(lambda: self.master_stack.setCurrentIndex(0))
-        new_project.triggered.connect(lambda: self.login_stack.setCurrentIndex(3))
+
+        new_project.triggered.connect(lambda: self.configure_new_project())
         sign_out.triggered.connect(lambda: self.main_workflow_stack.setCurrentIndex(0))
-        new_project.triggered.connect(lambda: self.snip_screen.play_button.setChecked(False))
-        new_project.triggered.connect(lambda: self.snip_screen.player.pause())
+        
+
+    def configure_new_project(self):
+        confirm_new_project = QMessageBox(self)
+        confirm_new_project.setText("Are You Sure You Want To Start A New Project?\nAll Edits Will Be Lost...")
+        confirm_new_project.setWindowTitle("Confirm New Project")
+        new_project=confirm_new_project.addButton("Start New Project", QMessageBox.AcceptRole)
+        remain=confirm_new_project.addButton("Remain in project", QMessageBox.RejectRole)
+        confirm_new_project.setDefaultButton(remain)
+
+        confirm_new_project.exec()
+
+        if(confirm_new_project.clickedButton() == new_project):
+
+            self.master_stack.setCurrentIndex(0)
+            self.login_stack.setCurrentIndex(3)
+            self.snip_screen.play_button.setChecked(False)
+            self.snip_screen.player.pause()
+
+            self.simple_size_screen.predicted_size_label.setText("Predicted Size: 0.00 MB")
+            self.simple_size_screen.predicted_resolution.setText("Resolution: 1920x1080")
+            self.simple_size_screen.predicted_fps.setText("Frame Rate: 30FPS")
+            self.simple_size_screen.predicted_codec.setText("Codec: H.265")
+            self.simple_size_screen.predicted_bitrate.setText("Bitrate: 5 Kbps")
+
+            self.simple_size_screen.size_increment_num.setText("5")
+            self.simple_size_screen.size_increment_dropdown.setCurrentIndex(0)
+            self.simple_size_screen.size_increment_slider.setValue(5)
+
+            self.simple_size_screen.size_select_num.setText("5")
+            self.simple_size_screen.size_select_dropdown.setCurrentIndex(0)
+
+            self.advanced_size_screen.predicted_size_label.setText("Predicted Size: 0.00 MB")
+            self.advanced_size_screen.predicted_resolution.setText("Resolution: 1920x1080")
+            self.advanced_size_screen.predicted_fps.setText("Frame Rate: 30FPS")
+            self.advanced_size_screen.predicted_fps.setText("Codec: H.265")
+            self.advanced_size_screen.predicted_bitrate.setText("Bitrate: 5 Kbps")
+
+            self.advanced_size_screen.framerate_input.setText("30")
+            self.advanced_size_screen.width_input.setText("1920")
+            self.advanced_size_screen.height_input.setText("1080")
+            self.advanced_size_screen.codec_dropdown.setCurrentIndex(1)
+            self.advanced_size_screen.bitrate_input.setText("15")
+            self.advanced_size_screen.bitrate_dropdown.setCurrentIndex(1)
+
+            if self.snip_screen.snip_button.isChecked():
+                self.snip_screen.handle_snip_toggle()
+                self.snip_screen.snip_button.setChecked(False)
+            self.snip_screen.repeat_button.setChecked(False)
+
+            self.saves_screen.file_name.setText("")
+        
+
 
 if __name__ == "__main__":
     app = QApplication(sys.argv)
